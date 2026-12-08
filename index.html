@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f8f4ed" />
+<title>رواق — أدوات ونسيج للبيت</title>
+<meta name="description" content="عينة متجر إلكتروني عربي: 12 منتج للبيت، صفحة منتج، سلة، حساب، وإتمام طلب. نسخة تجريبية." />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div id="root"><p style="font-family:sans-serif;padding:40px;text-align:center;color:#6f6157">بيتحمّل…</p></div>
+<noscript>الموقع محتاج جافاسكريبت عشان يشتغل.</noscript>
+<script>
+(function () {
+    var PARTS = ['p1.b64', 'p2.b64', 'p3.b64', 'p4.b64'];
+    var FACES = [
+        ['RewaqText', '400', 'plex-400-ar', 'U+0600-06FF, U+200C-200F'],
+        ['RewaqText', '400', 'plex-400-lat', 'U+0020-007E'],
+        ['RewaqText', '600', 'plex-600-ar', 'U+0600-06FF, U+200C-200F'],
+        ['RewaqText', '600', 'plex-600-lat', 'U+0020-007E'],
+        ['RewaqDisplay', '400', 'amiri-sub', null]
+    ];
+    Promise.all(PARTS.map(function (f) { return fetch(f).then(function (r) { return r.text(); }); }))
+        .then(function (texts) {
+            var map = {};
+            texts.forEach(function (t) { var o = JSON.parse(t); for (var k in o) map[k] = o[k]; });
+            var css = '';
+            FACES.forEach(function (face) {
+                var src = map['font:' + face[2]];
+                if (!src) return;
+                css += '@font-face{font-family:"' + face[0] + '";font-style:normal;font-weight:' + face[1] +
+                    ';font-display:swap;src:url(' + src + ') format("woff2")' +
+                    (face[3] ? ';unicode-range:' + face[3] : '') + '}';
+            });
+            var style = document.createElement('style');
+            style.textContent = css;
+            document.head.appendChild(style);
+            window.__IMG = map;
+            var s = document.createElement('script');
+            s.src = './app.js';
+            document.body.appendChild(s);
+        })
+        .catch(function () {
+            document.getElementById('root').innerHTML = '<p style="font-family:sans-serif;padding:40px;text-align:center">تعذّر تحميل الموقع. جرب تعمل تحديث للصفحة.</p>';
+        });
+})();
+</script>
+</body>
+</html>
